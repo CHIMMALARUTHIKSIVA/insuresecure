@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — InsureSave{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="pill">Role: {{ user.role | upper }}</span>
+    <h1>Welcome, {{ user.full_name }}</h1>
+    <p class="muted">Signed in as {{ user.email }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-outline" href="/profile">Edit Profile &amp; Security</a>
+    {% if user.role == "admin" %}
+      <a class="btn btn-primary" href="/admin">Open Admin Console</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <span class="muted">Available Wallet Balance</span>
+    <p class="metric">&#8377;0.00</p>
+    <small class="hint">Eligible rewards ready for gadget insurance checkout.</small>
+  </div>
+  <div class="card">
+    <span class="muted">Pending Cashback</span>
+    <p class="metric">&#8377;0.00</p>
+    <small class="hint">Awaiting partner transaction confirmation.</small>
+  </div>
+  <div class="card">
+    <span class="muted">Registered Gadgets &amp; Policies</span>
+    <p class="metric">0 / 0</p>
+    <small class="hint">Gadget &amp; policy modules ready to connect next.</small>
+  </div>
+</div>
+{% endblock %}

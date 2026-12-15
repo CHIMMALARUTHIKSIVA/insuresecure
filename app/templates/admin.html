@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — InsureSave{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="pill">Admin RBAC Console</span>
+    <h1>Users &amp; Security Audit Trail</h1>
+    <p class="muted">Manage customer/admin access and review authentication audit events.</p>
+  </div>
+</div>
+
+<div id="admin-alert" class="alert hidden" role="alert"></div>
+
+<div class="card table-card">
+  <h2>Registered Accounts ({{ users | length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users %}
+        <tr data-user-id="{{ item.id }}">
+          <td>{{ item.full_name }}</td>
+          <td>{{ item.email }}</td>
+          <td><span class="badge">{{ item.role }}</span></td>
+          <td>{{ "Active" if item.is_active else "Deactivated" }}</td>
+          <td class="actions-cell">
+            {% if item.id != user.id %}
+              <button
+                type="button"
+                class="btn btn-sm btn-outline js-toggle-role"
+                data-user-id="{{ item.id }}"
+                data-next-role="{{ 'admin' if item.role == 'customer' else 'customer' }}"
+              >
+                Make {{ "Admin" if item.role == "customer" else "Customer" }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-ghost js-toggle-active"
+                data-user-id="{{ item.id }}"
+                data-next-active="{{ 'false' if item.is_active else 'true' }}"
+              >
+                {{ "Deactivate" if item.is_active else "Activate" }}
+              </button>
+            {% else %}
+              <span class="muted">Current Admin</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card table-card" style="margin-top: 1.5rem;">
+  <h2>Recent Audit Logs</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Action</th>
+          <th>Details</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td><code>{{ log.action }}</code></td>
+          <td>{{ log.details or "-" }}</td>
+          <td>{{ log.ip_address or "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

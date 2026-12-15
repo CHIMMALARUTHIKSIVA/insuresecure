@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}InsureSave — Earn now. Protect later.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="pill">Embedded Gadget-Insurance Wallet</span>
+    <h1>Earn cashback today. Protect your gadgets when it matters.</h1>
+    <p class="lead">
+      Earn eligible rewards from everyday recharges, bills, and partner transactions, save them in your
+      Insurance Savings Wallet, and apply them later to reduce gadget-insurance premiums.
+    </p>
+    <p class="notice-inline">
+      <strong>No obligation:</strong> Cashback earning and insurance purchasing are separate activities. You never need to buy insurance to earn cashback.
+    </p>
+    <div class="hero-actions">
+      {% if user %}
+        <a class="btn btn-primary" href="/dashboard">Go to Dashboard</a>
+        <a class="btn btn-outline" href="/profile">Manage Profile</a>
+      {% else %}
+        <a class="btn btn-primary" href="/register">Register as Customer</a>
+        <a class="btn btn-outline" href="/login">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card highlight-card">
+    <h3>Security &amp; Account Foundations</h3>
+    <ul class="feature-list">
+      <li>Bcrypt salted password hashing &amp; input validation</li>
+      <li>JWT authentication with server-side logout revocation</li>
+      <li>Self-service profile &amp; password management</li>
+      <li>Strict role-based access (Customer &amp; Admin) with audit logs</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
