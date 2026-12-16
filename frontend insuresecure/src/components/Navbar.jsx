@@ -46,6 +46,18 @@ export default function Navbar({ user, onLoggedOut }) {
                 Dashboard
               </Link>
               <Link
+                href="/scan-pay"
+                className={`nav-link ${pathname === "/scan-pay" ? "active" : ""}`}
+              >
+                Scan &amp; Pay
+              </Link>
+              <Link
+                href="/wallet"
+                className={`nav-link ${pathname === "/wallet" ? "active" : ""}`}
+              >
+                Wallet
+              </Link>
+              <Link
                 href="/profile"
                 className={`nav-link ${pathname === "/profile" ? "active" : ""}`}
               >

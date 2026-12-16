@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     SEED_ADMIN_PASSWORD: str
     SEED_ADMIN_NAME: str
 
+    # Paytm / UPI Scan & Pay settings (prototype defaults work out of the box)
+    PAYTM_WEB_REDIRECT_URL: str = "https://paytm.com/"
+    PAYTM_MID: str | None = None
+    PAYTM_MERCHANT_KEY: str | None = None
+    PAYTM_CALLBACK_URL: str | None = None
+
     @field_validator("DATABASE_URL")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:

@@ -203,3 +203,87 @@ export async function listAuditLogs() {
     auth: true,
   });
 }
+
+export async function getWalletSummary() {
+  return apiRequest("/api/v1/wallet/me", {
+    method: "GET",
+    auth: true,
+  });
+}
+
+export async function addWalletMoney({ amount, payment_method = "paytm", note, device_type }) {
+  return apiRequest("/api/v1/wallet/add-money", {
+    method: "POST",
+    auth: true,
+    body: {
+      amount,
+      payment_method,
+      note: note || null,
+      device_type: device_type || "desktop",
+    },
+  });
+}
+
+export async function getCouponsOverview() {
+  return apiRequest("/api/v1/wallet/coupons", {
+    method: "GET",
+    auth: true,
+  });
+}
+
+export async function redeemCoupon(couponId) {
+  return apiRequest(`/api/v1/wallet/coupons/${encodeURIComponent(couponId)}/redeem`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export async function parseQrPayload(rawQr) {
+  return apiRequest("/api/v1/payments/parse-qr", {
+    method: "POST",
+    auth: true,
+    body: { raw_qr: rawQr },
+  });
+}
+
+export async function initiatePayment({
+  payee_vpa,
+  payee_name,
+  amount,
+  note,
+  raw_qr_data,
+  device_type,
+  idempotency_key,
+}) {
+  return apiRequest("/api/v1/payments/initiate", {
+    method: "POST",
+    auth: true,
+    body: {
+      payee_vpa,
+      payee_name,
+      amount,
+      note: note || null,
+      raw_qr_data: raw_qr_data || null,
+      device_type,
+      idempotency_key: idempotency_key || null,
+    },
+  });
+}
+
+export async function verifyPayment(orderId, { status, paytm_txn_id }) {
+  return apiRequest(`/api/v1/payments/${encodeURIComponent(orderId)}/verify`, {
+    method: "POST",
+    auth: true,
+    body: {
+      status,
+      paytm_txn_id: paytm_txn_id || null,
+    },
+  });
+}
+
+export async function listPayments() {
+  return apiRequest("/api/v1/payments", {
+    method: "GET",
+    auth: true,
+  });
+}
