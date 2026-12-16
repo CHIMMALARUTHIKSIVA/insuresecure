@@ -18,6 +18,7 @@ def _build_engine():
     return create_engine(
         settings.DATABASE_URL,
         connect_args=connect_args,
+        pool_pre_ping=True,
         future=True,
     )
 

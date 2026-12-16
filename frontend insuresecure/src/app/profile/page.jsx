@@ -28,6 +28,10 @@ export default function ProfilePage() {
     getCurrentUser()
       .then((currentUser) => {
         if (!active) return;
+        if (!currentUser) {
+          router.replace("/login");
+          return;
+        }
         setUser(currentUser);
         setProfileForm({
           full_name: currentUser.full_name || "",
@@ -107,10 +111,18 @@ export default function ProfilePage() {
     }
   }
 
-  if (loading) {
+  if (loading || (!user && !profileMsg.text)) {
     return (
       <AppShell>
         <div className="card">Loading profile...</div>
+      </AppShell>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AppShell>
+        <div className="alert alert-error">{profileMsg.text || "Session unavailable."}</div>
       </AppShell>
     );
   }

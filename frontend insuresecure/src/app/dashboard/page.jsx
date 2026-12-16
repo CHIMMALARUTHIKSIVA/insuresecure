@@ -16,10 +16,13 @@ export default function DashboardPage() {
     let active = true;
     getCurrentUser()
       .then((currentUser) => {
-        if (active) {
-          setUser(currentUser);
-          setLoading(false);
+        if (!active) return;
+        if (!currentUser) {
+          router.replace("/login");
+          return;
         }
+        setUser(currentUser);
+        setLoading(false);
       })
       .catch((err) => {
         if (!active) return;
@@ -35,18 +38,18 @@ export default function DashboardPage() {
     };
   }, [router]);
 
-  if (loading) {
-    return (
-      <AppShell>
-        <div className="card">Loading your dashboard...</div>
-      </AppShell>
-    );
-  }
-
   if (error) {
     return (
       <AppShell>
         <div className="alert alert-error">{error}</div>
+      </AppShell>
+    );
+  }
+
+  if (loading || !user) {
+    return (
+      <AppShell>
+        <div className="card">Loading your dashboard...</div>
       </AppShell>
     );
   }

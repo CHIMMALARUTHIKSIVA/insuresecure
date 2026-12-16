@@ -1,31 +1,47 @@
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+ENV_FILE = BASE_DIR / ".env"
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env."""
+    """Application settings loaded from .env or environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    APP_NAME: str = "InsureSave"
-    APP_ENV: str = "development"
-    DEBUG: bool = True
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    APP_NAME: str
+    APP_ENV: str
+    DEBUG: bool
+    CORS_ORIGINS: list[str]
 
-    SECRET_KEY: str = "dev-insecure-secret-key-change-before-production"
-    JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    SECRET_KEY: str
+    JWT_ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
 
-    DATABASE_URL: str = "sqlite:///./insuresave.db"
+    DATABASE_URL: str
 
-    SEED_ADMIN_EMAIL: str = "admin@insuresave.com"
-    SEED_ADMIN_PASSWORD: str = "ChangeMeAdmin123!"
-    SEED_ADMIN_NAME: str = "InsureSave Admin"
+    SEED_ADMIN_EMAIL: str
+    SEED_ADMIN_PASSWORD: str
+    SEED_ADMIN_NAME: str
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Ensure standard postgres:// / postgresql:// URLs use the psycopg3 driver."""
+        url = value.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
 
 
 @lru_cache

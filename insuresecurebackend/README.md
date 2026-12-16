@@ -41,11 +41,14 @@ Built from [docs/InsureSave_Features.md](docs/InsureSave_Features.md) (Sections 
 # 1. Copy environment variables
 Copy-Item .env.example .env
 
-# 2. Install dependencies
+# 2. Install dependencies (includes psycopg3 for PostgreSQL)
 uv sync
 
-# 3. Run database migrations
+# 3. Set DATABASE_URL in .env to your PostgreSQL / Neon connection string, then run migrations
 uv run alembic upgrade head
+
+# (Optional) Export the raw PostgreSQL DDL SQL
+uv run alembic upgrade head --sql
 
 # 4. (Optional) Seed an initial admin account
 uv run python -m app.cli seed-admin

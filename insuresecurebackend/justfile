@@ -14,6 +14,14 @@ migrate:
 makemigration message:
     uv run alembic revision --autogenerate -m "{{message}}"
 
+# Export PostgreSQL DDL SQL from Alembic migrations
+postgres-sql:
+    uv run alembic upgrade head --sql
+
+# Check current migration status in PostgreSQL
+db-current:
+    uv run alembic current
+
 # Seed initial admin user (reads SEED_ADMIN_* from .env or defaults)
 seed-admin:
     uv run python -m app.cli seed-admin
