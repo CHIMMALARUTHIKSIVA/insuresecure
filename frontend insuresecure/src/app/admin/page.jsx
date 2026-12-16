@@ -27,6 +27,10 @@ export default function AdminPage() {
     getCurrentUser()
       .then(async (currentUser) => {
         if (!active) return;
+        if (!currentUser) {
+          router.replace("/login");
+          return;
+        }
         setUser(currentUser);
         if (currentUser.role !== "admin") {
           setForbidden(true);
@@ -69,7 +73,7 @@ export default function AdminPage() {
     }
   }
 
-  if (loading) {
+  if (loading || (!user && !forbidden && !error)) {
     return (
       <AppShell>
         <div className="card">Loading admin console...</div>
