@@ -1,5 +1,18 @@
+import os
 from collections.abc import Generator
 from pathlib import Path
+
+os.environ.setdefault("APP_NAME", "InsureSave")
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("DEBUG", "true")
+os.environ.setdefault("CORS_ORIGINS", '["http://localhost:3000","http://127.0.0.1:3000"]')
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest-only-32-chars")
+os.environ.setdefault("JWT_ALGORITHM", "HS256")
+os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "60")
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test_fallback.db")
+os.environ.setdefault("SEED_ADMIN_EMAIL", "admin@insuresave.com")
+os.environ.setdefault("SEED_ADMIN_PASSWORD", "ChangeMeAdmin123!")
+os.environ.setdefault("SEED_ADMIN_NAME", "InsureSave Admin")
 
 import pytest
 from fastapi.testclient import TestClient

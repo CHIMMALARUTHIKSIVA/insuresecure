@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { getCurrentUser, loginUser } from "@/lib/api";
+import { getCurrentUser, getStoredToken, loginUser } from "@/lib/api";
 import { validateLoginForm } from "@/lib/validation";
 
 function LoginFormContent() {
@@ -20,10 +20,14 @@ function LoginFormContent() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(false);
 
   useEffect(() => {
+    if (!getStoredToken()) {
+      return;
+    }
     let active = true;
+    setCheckingSession(true);
     getCurrentUser()
       .then(() => {
         if (active) {
@@ -84,7 +88,38 @@ function LoginFormContent() {
   }
 
   return (
-    <div className="auth-wrapper">
+    <div className="stitch-auth-shell">
+      <aside className="stitch-auth-aside">
+        <div>
+          <span
+            style={{
+              display: "inline-block",
+              padding: "4px 10px",
+              borderRadius: "999px",
+              background: "rgba(255,255,255,0.16)",
+              fontSize: "12px",
+              fontWeight: 700,
+              marginBottom: "12px",
+            }}
+          >
+            InsureSave · Earn now. Protect later.
+          </span>
+          <h2 style={{ fontSize: "24px", lineHeight: 1.25, marginBottom: "8px" }}>
+            Your Paytm scans power your gadget protection.
+          </h2>
+          <p style={{ fontSize: "14px", opacity: 0.9 }}>
+            Sign in to access your QR camera scanner, Insurance Savings Wallet, and Gemini AI plan
+            advisor.
+          </p>
+        </div>
+
+        <div className="stitch-trust-list">
+          <div className="stitch-trust-item">1. Scan &amp; Pay via Paytm App or Web</div>
+          <div className="stitch-trust-item">2. Unlock ₹20 Coupon on every ₹100 spent</div>
+          <div className="stitch-trust-item">3. Redeem up to 5 coupons on Gadget Policies</div>
+        </div>
+      </aside>
+
       <div className="card">
         <div className="auth-header">
           <h1>Welcome back</h1>
