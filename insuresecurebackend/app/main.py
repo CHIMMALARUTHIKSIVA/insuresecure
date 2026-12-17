@@ -40,6 +40,15 @@ def create_app() -> FastAPI:
     app.include_router(devices_router)
     app.include_router(assistant_router)
 
+    @app.get("/", tags=["Health"])
+    def root() -> dict[str, str]:
+        return {
+            "service": settings.APP_NAME,
+            "status": "ok",
+            "docs": "/docs",
+            "health": "/health",
+        }
+
     @app.get("/health", tags=["Health"])
     def health_check() -> dict[str, str]:
         return {"status": "ok", "service": settings.APP_NAME}

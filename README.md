@@ -39,7 +39,7 @@ insuresecure/
 │   │   └── Presentation_Script.md
 │   ├── migrations/             # Alembic migrations (up to 20261216_0003)
 │   └── tests/                  # Pytest integration & unit tests
-└── frontend insuresecure/        # Next.js 15 (App Router) + PWA
+└── frontend-insuresecure/        # Next.js 15 (App Router) + PWA
     ├── public/                 # manifest.webmanifest, sw.js, PNG app icons
     └── src/
         ├── app/                # Landing, Login, Register, Dashboard, Scan & Pay, Wallet, Policy, Profile, Admin
@@ -71,7 +71,7 @@ uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ### 2. Frontend (`frontend insuresecure`)
 
 ```powershell
-cd "d:\paytm hackthon\insuresecure\frontend insuresecure"
+cd "d:\paytm hackthon\insuresecure\frontend-insuresecure"
 npm install
 npm run dev
 ```
