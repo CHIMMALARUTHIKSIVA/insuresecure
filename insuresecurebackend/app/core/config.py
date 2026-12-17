@@ -32,6 +32,16 @@ class Settings(BaseSettings):
     SEED_ADMIN_PASSWORD: str
     SEED_ADMIN_NAME: str
 
+    # Paytm / UPI Scan & Pay settings (prototype defaults work out of the box)
+    PAYTM_WEB_REDIRECT_URL: str = "https://paytm.com/"
+    PAYTM_MID: str | None = None
+    PAYTM_MERCHANT_KEY: str | None = None
+    PAYTM_CALLBACK_URL: str | None = None
+
+    # Optional Gemini AI settings (falls back to deterministic engine if unset)
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
     @field_validator("DATABASE_URL")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:

@@ -1,11 +1,60 @@
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "insuresave_access_token";
+const USER_CACHE_KEY = "insuresave_cached_user";
+let memoryCachedUser = null;
+const memoryApiCache = new Map();
+
+export function getCachedApiData(key) {
+  return memoryApiCache.get(key) ?? null;
+}
+
+function setCachedApiData(key, value) {
+  memoryApiCache.set(key, value);
+}
+
+export function getCachedUser() {
+  if (memoryCachedUser) {
+    return memoryCachedUser;
+  }
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(USER_CACHE_KEY);
+    if (raw) {
+      memoryCachedUser = JSON.parse(raw);
+      return memoryCachedUser;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function setCachedUser(user) {
+  memoryCachedUser = user || null;
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    if (user) {
+      window.localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+    } else {
+      window.localStorage.removeItem(USER_CACHE_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export function getStoredToken() {
   if (typeof window === "undefined") {
     return null;
   }
-  return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  return (
+    window.localStorage.getItem(TOKEN_STORAGE_KEY) ||
+    window.sessionStorage.getItem(TOKEN_STORAGE_KEY)
+  );
 }
 
 export function setStoredToken(token) {
@@ -13,8 +62,10 @@ export function setStoredToken(token) {
     return;
   }
   if (token) {
+    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
     window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
   } else {
+    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
     window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
   }
 }
@@ -23,7 +74,10 @@ export function clearStoredToken() {
   if (typeof window === "undefined") {
     return;
   }
+  window.localStorage.removeItem(TOKEN_STORAGE_KEY);
   window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  setCachedUser(null);
+  memoryApiCache.clear();
 }
 
 export class ApiError extends Error {
@@ -154,10 +208,12 @@ export async function logoutUser() {
 }
 
 export async function getCurrentUser() {
-  return apiRequest("/api/v1/users/me", {
+  const user = await apiRequest("/api/v1/users/me", {
     method: "GET",
     auth: true,
   });
+  setCachedUser(user);
+  return user;
 }
 
 export async function updateProfile({ full_name, phone }) {
@@ -201,5 +257,186 @@ export async function listAuditLogs() {
   return apiRequest("/api/v1/admin/audit-logs", {
     method: "GET",
     auth: true,
+  });
+}
+
+export async function getWalletSummary() {
+  const data = await apiRequest("/api/v1/wallet/me", {
+    method: "GET",
+    auth: true,
+  });
+  setCachedApiData("/api/v1/wallet/me", data);
+  return data;
+}
+
+export async function addWalletMoney({ amount, payment_method = "paytm", note, device_type }) {
+  return apiRequest("/api/v1/wallet/add-money", {
+    method: "POST",
+    auth: true,
+    body: {
+      amount,
+      payment_method,
+      note: note || null,
+      device_type: device_type || "desktop",
+    },
+  });
+}
+
+export async function getCouponsOverview() {
+  const data = await apiRequest("/api/v1/wallet/coupons", {
+    method: "GET",
+    auth: true,
+  });
+  setCachedApiData("/api/v1/wallet/coupons", data);
+  return data;
+}
+
+export async function redeemCoupon(couponId) {
+  return apiRequest(`/api/v1/wallet/coupons/${encodeURIComponent(couponId)}/redeem`, {
+    method: "POST",
+    auth: true,
+  });
+}
+
+export async function getAiPrompts() {
+  return apiRequest("/api/v1/ai/prompts", {
+    method: "GET",
+    auth: true,
+  });
+}
+
+export async function getAiRecommendations(payload) {
+  return apiRequest("/api/v1/ai/recommend", {
+    method: "POST",
+    auth: true,
+    body: payload,
+  });
+}
+
+export async function sendAiChatMessage(payload) {
+  return apiRequest("/api/v1/ai/chat", {
+    method: "POST",
+    auth: true,
+    body: payload,
+  });
+}
+
+export async function parseQrPayload(rawQr) {
+  return apiRequest("/api/v1/payments/parse-qr", {
+    method: "POST",
+    auth: true,
+    body: { raw_qr: rawQr },
+  });
+}
+
+export async function initiatePayment({
+  payee_vpa,
+  payee_name,
+  amount,
+  note,
+  raw_qr_data,
+  device_type,
+  idempotency_key,
+}) {
+  return apiRequest("/api/v1/payments/initiate", {
+    method: "POST",
+    auth: true,
+    body: {
+      payee_vpa,
+      payee_name,
+      amount,
+      note: note || null,
+      raw_qr_data: raw_qr_data || null,
+      device_type,
+      idempotency_key: idempotency_key || null,
+    },
+  });
+}
+
+export async function verifyPayment(orderId, { status, paytm_txn_id }) {
+  return apiRequest(`/api/v1/payments/${encodeURIComponent(orderId)}/verify`, {
+    method: "POST",
+    auth: true,
+    body: {
+      status,
+      paytm_txn_id: paytm_txn_id || null,
+    },
+  });
+}
+
+export async function listPayments() {
+  const data = await apiRequest("/api/v1/payments", {
+    method: "GET",
+    auth: true,
+  });
+  setCachedApiData("/api/v1/payments", data);
+  return data;
+}
+
+export async function getMyPolicies() {
+  const data = await apiRequest("/api/v1/policies/my", {
+    method: "GET",
+    auth: true,
+  });
+  setCachedApiData("/api/v1/policies/my", data);
+  return data;
+}
+
+export async function claimPolicy({
+  policy_id,
+  title,
+  category,
+  coverage_limit,
+  premium_inr,
+  payment_mode,
+  manual_payment_method,
+}) {
+  return apiRequest("/api/v1/policies/claim", {
+    method: "POST",
+    auth: true,
+    body: {
+      policy_id,
+      title,
+      category,
+      coverage_limit,
+      premium_inr,
+      payment_mode,
+      manual_payment_method: manual_payment_method || null,
+    },
+  });
+}
+
+export async function getRegisteredDevices() {
+  const data = await apiRequest("/api/v1/devices", {
+    method: "GET",
+    auth: true,
+  });
+  setCachedApiData("/api/v1/devices", data);
+  return data;
+}
+
+export async function registerDevice(payload) {
+  return apiRequest("/api/v1/devices", {
+    method: "POST",
+    auth: true,
+    body: payload,
+  });
+}
+
+export async function deleteRegisteredDevice(deviceId) {
+  return apiRequest(`/api/v1/devices/${encodeURIComponent(deviceId)}`, {
+    method: "DELETE",
+    auth: true,
+  });
+}
+
+export async function chatWithSaveAssistant({ message, ui_state }) {
+  return apiRequest("/api/v1/assistant/chat", {
+    method: "POST",
+    auth: true,
+    body: {
+      message,
+      ui_state: ui_state || {},
+    },
   });
 }
