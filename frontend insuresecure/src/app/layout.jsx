@@ -4,8 +4,15 @@ import "./globals.css";
 export const metadata = {
   title: "InsureSave — Earn now. Protect later.",
   description:
-    "Embedded gadget-insurance cashback wallet platform. Earn cashback from everyday transactions and protect your gadgets when ready.",
+    "Embedded gadget-insurance cashback wallet platform. Earn ₹20 Insurance Coupons per ₹100 Paytm payment and protect your gadgets.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -18,7 +25,7 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f766e",
+  themeColor: "#00baf2",
 };
 
 export default function RootLayout({ children }) {

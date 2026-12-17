@@ -298,6 +298,29 @@ export async function redeemCoupon(couponId) {
   });
 }
 
+export async function getAiPrompts() {
+  return apiRequest("/api/v1/ai/prompts", {
+    method: "GET",
+    auth: true,
+  });
+}
+
+export async function getAiRecommendations(payload) {
+  return apiRequest("/api/v1/ai/recommend", {
+    method: "POST",
+    auth: true,
+    body: payload,
+  });
+}
+
+export async function sendAiChatMessage(payload) {
+  return apiRequest("/api/v1/ai/chat", {
+    method: "POST",
+    auth: true,
+    body: payload,
+  });
+}
+
 export async function parseQrPayload(rawQr) {
   return apiRequest("/api/v1/payments/parse-qr", {
     method: "POST",

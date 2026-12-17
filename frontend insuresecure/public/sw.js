@@ -1,10 +1,6 @@
-const CACHE_NAME = "insuresave-pwa-v1";
-const SHELL_URLS = ["/", "/login", "/register", "/dashboard", "/scan-pay", "/wallet"];
+const CACHE_NAME = "insuresave-pwa-v2";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_URLS)).catch(() => {}),
-  );
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
@@ -19,14 +15,23 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || request.url.includes("/api/")) {
+  const url = new URL(request.url);
+
+  // Never intercept API calls, Next.js dev/build chunks, or localhost dev assets
+  if (
+    request.method !== "GET" ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/_next/") ||
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1"
+  ) {
     return;
   }
 
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok && request.url.startsWith(self.location.origin)) {
+        if (response.ok && url.origin === self.location.origin) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
         }

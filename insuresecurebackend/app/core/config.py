@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     PAYTM_MERCHANT_KEY: str | None = None
     PAYTM_CALLBACK_URL: str | None = None
 
+    # Optional Gemini AI settings (falls back to deterministic engine if unset)
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
     @field_validator("DATABASE_URL")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:

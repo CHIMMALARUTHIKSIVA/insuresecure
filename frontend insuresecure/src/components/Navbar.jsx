@@ -2,15 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Navbar({ user }) {
   const pathname = usePathname();
+  const [canInstall, setCanInstall] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncInstall = () => {
+      setCanInstall(Boolean(window.__insuresaveInstallPrompt));
+    };
+    syncInstall();
+    window.addEventListener("insuresave-install-ready", syncInstall);
+    return () => {
+      window.removeEventListener("insuresave-install-ready", syncInstall);
+    };
+  }, []);
+
+  async function handleInstallClick() {
+    const promptEvent = window.__insuresaveInstallPrompt;
+    if (!promptEvent) return;
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice?.outcome === "accepted") {
+      window.__insuresaveInstallPrompt = null;
+      setCanInstall(false);
+    }
+  }
 
   return (
     <header className="navbar">
       <div className="container navbar-inner">
         <Link href="/" className="brand">
-          <span className="brand-mark">IS</span>
+          <BrandLogo size={36} />
           <span className="brand-text">
             <span className="brand-name">InsureSave</span>
             <span className="brand-tagline">Earn now. Protect later.</span>
@@ -84,13 +110,24 @@ export default function Navbar({ user }) {
             <>
               <Link
                 href="/login"
+                prefetch
                 className={`nav-link ${pathname === "/login" ? "active" : ""}`}
               >
                 Login
               </Link>
-              <Link href="/register" className="btn btn-primary btn-sm">
+              <Link href="/register" prefetch className="btn btn-primary btn-sm">
                 Create account
               </Link>
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="btn btn-secondary btn-sm"
+                  style={{ borderRadius: "999px" }}
+                >
+                  Install App
+                </button>
+              )}
             </>
           )}
         </nav>

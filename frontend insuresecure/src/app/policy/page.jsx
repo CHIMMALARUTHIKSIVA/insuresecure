@@ -8,6 +8,7 @@ import {
   addWalletMoney,
   chatWithSaveAssistant,
   claimPolicy,
+  getAiRecommendations,
   getCachedApiData,
   getCachedUser,
   getCurrentUser,
@@ -395,6 +396,7 @@ export default function PolicyPage() {
     budget: "",
   });
   const [recommendedForYouIds, setRecommendedForYouIds] = useState([]);
+  const [aiRecSummary, setAiRecSummary] = useState(null);
   const [deviceGateNotice, setDeviceGateNotice] = useState("");
   const [deviceForm, setDeviceForm] = useState({
     category: "smartphone",
@@ -596,7 +598,7 @@ export default function PolicyPage() {
     }
   }
 
-  function handleRecommendationSubmit(e) {
+  async function handleRecommendationSubmit(e) {
     e.preventDefault();
     if (!lastSavedDevice) {
       setDeviceModalOpen(false);
@@ -650,10 +652,53 @@ export default function PolicyPage() {
     });
     setHighlightedPlans(highlightMap);
 
+    // Call Gemini AI backend recommendation endpoint using device + questionnaire answers
+    const gadgetMap = {
+      smartphone: "smartphone",
+      laptop: "laptop",
+      tablet: "tablet",
+      smartwatch: "smartwatch",
+    };
+    const mappedGadget = gadgetMap[lastSavedDevice.category] || "smartphone";
+    const mappedRisks = [];
+    if (prefAnswers.priority === "theft" || customBlob.includes("theft")) mappedRisks.push("theft_loss");
+    if (prefAnswers.concern === "drops" || prefAnswers.priority === "protection") {
+      mappedRisks.push("screen_damage", "liquid_spill");
+    }
+    if (prefAnswers.concern === "hardware" || prefAnswers.priority === "warranty") {
+      mappedRisks.push("hardware_breakdown");
+    }
+    if (mappedRisks.length === 0) mappedRisks.push("screen_damage");
+
+    const envMap = {
+      commute: "daily_commute",
+      home: "home_office",
+      outdoor: "travel_heavy",
+    };
+    const ageMonths = Math.max(
+      0,
+      Math.min(60, (new Date().getFullYear() - Number(lastSavedDevice.purchase_year || 2025)) * 12),
+    );
+
+    try {
+      const aiRes = await getAiRecommendations({
+        gadget_type: mappedGadget,
+        brand_model: `${lastSavedDevice.brand} ${lastSavedDevice.model}`.trim(),
+        purchase_price_inr: Number(lastSavedDevice.purchase_price_inr || 25000).toFixed(2),
+        device_age_months: ageMonths,
+        primary_risks: mappedRisks,
+        usage_environment: envMap[prefAnswers.usage] || "daily_commute",
+        apply_wallet_coupons: true,
+      });
+      setAiRecSummary(aiRes);
+    } catch {
+      setAiRecSummary(null);
+    }
+
     setDeviceModalOpen(false);
     setClaimSuccess(
       recIds.length > 0
-        ? `Personalized recommendations ready for your ${lastSavedDevice.brand} ${lastSavedDevice.model}!`
+        ? `AI recommendations ready for your ${lastSavedDevice.brand} ${lastSavedDevice.model}!`
         : `Saved ${lastSavedDevice.brand} ${lastSavedDevice.model}.`
     );
 
@@ -931,9 +976,6 @@ export default function PolicyPage() {
                 {sidebarOpen && (
                   <div className="policy-filter-body">
                     <div className="policy-mini-search">
-                      <span className="policy-mini-search-icon" aria-hidden="true">
-                        🔍
-                      </span>
                       <input
                         type="text"
                         placeholder="Search Policy Type"
@@ -1063,6 +1105,16 @@ export default function PolicyPage() {
               </p>
             </div>
 
+            {aiRecSummary && (
+              <div className="alert alert-info" style={{ marginBottom: "14px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  Gemini AI Recommendation ({aiRecSummary.prompt_version}) · Active Coupons:{" "}
+                  {aiRecSummary.active_coupons_available}
+                </div>
+                <div>{aiRecSummary.ai_summary}</div>
+              </div>
+            )}
+
             {filteredPolicies.length === 0 ? (
               <div className="card policy-empty-state">
                 <h2>No policies found</h2>
@@ -1167,117 +1219,6 @@ export default function PolicyPage() {
           </div>
         </div>
       </section>
-
-      {/* Floating Save AI Insurance Assistant (Icon-only chat button) */}
-      <button
-        type="button"
-        className="save-fab"
-        onClick={() => setChatOpen((prev) => !prev)}
-        aria-label={chatOpen ? "Close Save AI Insurance Assistant" : "Open Save AI Insurance Assistant"}
-        title="Ask Save AI"
-      >
-        {chatOpen ? (
-          <svg
-            viewBox="0 0 24 24"
-            width="22"
-            height="22"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        ) : (
-          <svg
-            viewBox="0 0 24 24"
-            width="24"
-            height="24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-        )}
-      </button>
-
-      {chatOpen && (
-        <aside className="card save-chat-drawer" aria-label="Save AI Insurance Assistant">
-          <div className="save-chat-header">
-            <div>
-              <strong>Save</strong>
-              <span>InsureSave AI Insurance Assistant</span>
-            </div>
-            <button
-              type="button"
-              className="modal-close-btn"
-              onClick={() => setChatOpen(false)}
-              aria-label="Close Save chat"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div className="save-chat-messages">
-            {chatMessages.map((msg) => (
-              <div key={msg.id} className={`save-msg save-msg-${msg.role}`}>
-                <p style={{ whiteSpace: "pre-line" }}>{msg.text}</p>
-                {msg.recommendations && msg.recommendations.length > 0 && (
-                  <div className="save-rec-list">
-                    {msg.recommendations.map((rec) => (
-                      <div key={rec.plan_id} className="save-rec-chip">
-                        <strong>{rec.label.replace(/_/g, " ")}</strong>
-                        <span>{rec.reason}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {msg.chips && msg.chips.length > 0 && (
-                  <div className="save-chips-row">
-                    {msg.chips.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        className="save-chip-btn"
-                        onClick={() => sendToSave(chip)}
-                      >
-                        {chip}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-            {chatSending && <div className="save-msg save-msg-assistant">Save is thinking...</div>}
-          </div>
-
-          <form
-            className="save-chat-input-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendToSave(chatInput);
-            }}
-          >
-            <input
-              type="text"
-              className="input"
-              placeholder="Ask Save about plans, devices, claims..."
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-            />
-            <button type="submit" className="btn policy-btn-sky btn-sm" disabled={chatSending}>
-              Send
-            </button>
-          </form>
-        </aside>
-      )}
 
       {/* Device Registration & Personalization Modal */}
       {deviceModalOpen && (

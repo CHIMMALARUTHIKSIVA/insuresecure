@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandLogo from "@/components/BrandLogo";
+import ChatbotWidget from "@/components/ChatbotWidget";
 import Navbar from "@/components/Navbar";
 
 export default function AppShell({ user = null, onLoggedOut, children }) {
@@ -49,9 +51,15 @@ export default function AppShell({ user = null, onLoggedOut, children }) {
           </Link>
         </nav>
       )}
+      <ChatbotWidget user={user} />
       <footer className="footer">
-        <div className="container footer-inner">
-          <span>InsureSave — Embedded gadget-insurance cashback wallet</span>
+        <div className="container footer-inner" style={{ alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <BrandLogo size={28} />
+            <span>
+              <strong>InsureSave</strong> — Earn now. Protect later.
+            </span>
+          </div>
           <span>Cashback earning and insurance purchasing are separate activities.</span>
         </div>
       </footer>

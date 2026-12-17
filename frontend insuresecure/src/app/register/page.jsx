@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { getCurrentUser, registerUser } from "@/lib/api";
+import { getCurrentUser, getStoredToken, registerUser } from "@/lib/api";
 import { getPasswordChecks, validateRegisterForm } from "@/lib/validation";
 
 export default function RegisterPage() {
@@ -20,10 +20,14 @@ export default function RegisterPage() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(false);
 
   useEffect(() => {
+    if (!getStoredToken()) {
+      return;
+    }
     let active = true;
+    setCheckingSession(true);
     getCurrentUser()
       .then(() => {
         if (active) {
@@ -87,7 +91,38 @@ export default function RegisterPage() {
 
   return (
     <AppShell>
-      <div className="auth-wrapper">
+      <div className="stitch-auth-shell">
+        <aside className="stitch-auth-aside">
+          <div>
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                background: "rgba(255,255,255,0.16)",
+                fontSize: "12px",
+                fontWeight: 700,
+                marginBottom: "12px",
+              }}
+            >
+              Free Customer Account
+            </span>
+            <h2 style={{ fontSize: "24px", lineHeight: 1.25, marginBottom: "8px" }}>
+              Start earning ₹20 Insurance Coupons today.
+            </h2>
+            <p style={{ fontSize: "14px", opacity: 0.9 }}>
+              No insurance purchase required to sign up. Scan UPI QRs via Paytm, grow your wallet,
+              and protect your gadgets whenever you are ready.
+            </p>
+          </div>
+
+          <div className="stitch-trust-list">
+            <div className="stitch-trust-item">✓ Every ₹100 Paytm scan unlocks a ₹20 coupon</div>
+            <div className="stitch-trust-item">✓ Phone PWA + Laptop Web supported</div>
+            <div className="stitch-trust-item">✓ Gemini AI gadget plan recommendations</div>
+          </div>
+        </aside>
+
         <div className="card">
           <div className="auth-header">
             <h1>Create your InsureSave account</h1>
