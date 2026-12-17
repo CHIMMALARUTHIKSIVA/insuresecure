@@ -3220,3 +3220,102 @@ a {
     gap: 18px;
   }
 }
+
+/* Mobile PWA Responsiveness & Polish */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .navbar-inner {
+    min-height: 60px;
+    gap: 8px;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .nav-links {
+    gap: 6px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .page-header {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .page-header h1 {
+    font-size: 22px;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .landing-flow-hero {
+    padding: 10px 0 26px;
+    gap: 24px;
+  }
+
+  .landing-headline {
+    font-size: 30px;
+  }
+
+  .landing-sub {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  .landing-float-chip.top-left {
+    left: 4px;
+    top: 8px;
+  }
+
+  .landing-float-chip.top-right {
+    right: 4px;
+    top: 14px;
+  }
+
+  .landing-float-chip.bottom-right {
+    right: 4px;
+    bottom: 8px;
+  }
+
+  .stitch-cta-banner {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .amount-display-value {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+
+  .keypad-btn {
+    height: 54px;
+    font-size: 20px;
+  }
+
+  .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 18px rgba(0, 41, 112, 0.08);
+  }
+
+  .chatbot-panel {
+    width: calc(100vw - 20px);
+    max-height: 70vh;
+  }
+}
