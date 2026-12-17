@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
 import {
+  getCachedUser,
   getCurrentUser,
   getWalletSummary,
   initiatePayment,
@@ -34,9 +35,9 @@ export default function ScanPayPage() {
   const rafRef = useRef(null);
   const decodingRef = useRef(false);
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => getCachedUser());
   const [wallet, setWallet] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !getCachedUser());
   const [deviceType, setDeviceType] = useState("desktop");
 
   // Camera & QR scan state
@@ -429,8 +430,8 @@ export default function ScanPayPage() {
           </p>
         </div>
         <div className="hero-actions">
-          <Link href="/dashboard" className="btn btn-secondary">
-            &larr; Dashboard
+          <Link href="/wallet" className="btn btn-primary">
+            Wallet &amp; ₹20 Coupons
           </Link>
         </div>
       </div>
@@ -532,7 +533,7 @@ export default function ScanPayPage() {
 
           <div className="form-group" style={{ marginBottom: "10px" }}>
             <label htmlFor="manual-qr">Or enter UPI ID / QR string</label>
-            <div style={{ display: "flex", gap: "8px" }}>
+            <div style={{ display: "flex", gap: "8px", alignItems: "stretch" }}>
               <input
                 id="manual-qr"
                 type="text"
@@ -542,7 +543,8 @@ export default function ScanPayPage() {
               />
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-primary btn-sm"
+                style={{ whiteSpace: "nowrap" }}
                 onClick={() => handleDecodedQr(manualQrInput)}
                 disabled={!manualQrInput.trim()}
               >

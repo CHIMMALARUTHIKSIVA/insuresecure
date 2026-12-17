@@ -11,7 +11,9 @@ export default function AppShell({ user = null, onLoggedOut, children }) {
     <div className="app-shell">
       <Navbar user={user} onLoggedOut={onLoggedOut} />
       <main className={`main-content ${user ? "has-mobile-nav" : ""}`}>
-        <div className="container">{children}</div>
+        <div key={pathname} className="container page-transition">
+          {children}
+        </div>
       </main>
       {user && (
         <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
@@ -32,6 +34,12 @@ export default function AppShell({ user = null, onLoggedOut, children }) {
             className={`mobile-nav-item ${pathname === "/wallet" ? "active" : ""}`}
           >
             <span>Wallet</span>
+          </Link>
+          <Link
+            href="/policy"
+            className={`mobile-nav-item ${pathname === "/policy" ? "active" : ""}`}
+          >
+            <span>Policy</span>
           </Link>
           <Link
             href="/profile"

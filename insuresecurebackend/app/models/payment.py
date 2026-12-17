@@ -226,3 +226,70 @@ class InsuranceCoupon(Base):
         default=_utcnow,
         index=True,
     )
+
+
+class PurchasedPolicy(Base):
+    """Gadget insurance or policy claimed/purchased by a customer."""
+
+    __tablename__ = "purchased_policies"
+
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    policy_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    policy_number: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
+    coverage_limit: Mapped[str] = mapped_column(String(64), nullable=False)
+    premium_paise: Mapped[int] = mapped_column(Integer, nullable=False)
+    wallet_used_paise: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    manual_paid_paise: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    payment_mode: Mapped[str] = mapped_column(String(20), nullable=False)
+    manual_payment_method: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    purchased_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+        index=True,
+    )
+
+
+class RegisteredDevice(Base):
+    """Customer's registered gadget, vehicle, or appliance for insurance eligibility."""
+
+    __tablename__ = "registered_devices"
+
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    category: Mapped[str] = mapped_column(String(48), index=True, nullable=False)
+    brand: Mapped[str] = mapped_column(String(80), nullable=False)
+    model: Mapped[str] = mapped_column(String(120), nullable=False)
+    purchase_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    purchase_price_inr: Mapped[int] = mapped_column(Integer, nullable=False)
+    condition: Mapped[str] = mapped_column(String(24), nullable=False, default="good")
+    identifier_last4: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    imei_or_serial_verified: Mapped[bool] = mapped_column(nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+        index=True,
+    )

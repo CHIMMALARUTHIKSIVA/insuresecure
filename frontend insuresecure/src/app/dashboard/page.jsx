@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
-import { getCurrentUser, getWalletSummary, listPayments } from "@/lib/api";
+import { getCachedApiData, getCachedUser, getCurrentUser, getWalletSummary, listPayments } from "@/lib/api";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [wallet, setWallet] = useState(null);
-  const [payments, setPayments] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => getCachedUser());
+  const [wallet, setWallet] = useState(() => getCachedApiData("/api/v1/wallet/me"));
+  const [payments, setPayments] = useState(() => getCachedApiData("/api/v1/payments") || []);
+  const [loading, setLoading] = useState(() => !getCachedUser());
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -193,34 +193,6 @@ export default function DashboardPage() {
             </table>
           </div>
         )}
-      </div>
-
-      <div className="card">
-        <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>Account Snapshot</h2>
-        <div className="grid-2">
-          <div>
-            <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>Account ID</p>
-            <p style={{ fontFamily: "monospace", fontSize: "13px" }}>{user.id}</p>
-          </div>
-          <div>
-            <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>Phone</p>
-            <p>{user.phone || "Not provided"}</p>
-          </div>
-          <div>
-            <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>Last Login</p>
-            <p>
-              {user.last_login_at
-                ? new Date(user.last_login_at).toLocaleString()
-                : "Current session"}
-            </p>
-          </div>
-          <div>
-            <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>Account Status</p>
-            <span className={`badge ${user.is_active ? "badge-active" : "badge-inactive"}`}>
-              {user.is_active ? "Active" : "Deactivated"}
-            </span>
-          </div>
-        </div>
       </div>
     </AppShell>
   );

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import {
   addWalletMoney,
+  getCachedApiData,
+  getCachedUser,
   getCouponsOverview,
   getCurrentUser,
   getWalletSummary,
@@ -14,6 +16,12 @@ import {
 
 const KEYPAD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
 const QUICK_AMOUNTS = [100, 500, 1000, 2000];
+
+const WALLET_TABS = [
+  { id: "add-money", label: "Add Money" },
+  { id: "coupons", label: "My ₹20 Coupons" },
+  { id: "ledger", label: "Wallet Ledger" },
+];
 
 function detectDeviceType() {
   if (typeof navigator === "undefined") {
@@ -27,11 +35,16 @@ function detectDeviceType() {
 
 export default function WalletPage() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [wallet, setWallet] = useState(null);
-  const [couponsData, setCouponsData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => getCachedUser());
+  const [wallet, setWallet] = useState(() => getCachedApiData("/api/v1/wallet/me"));
+  const [couponsData, setCouponsData] = useState(() => getCachedApiData("/api/v1/wallet/coupons"));
+  const [loading, setLoading] = useState(() => !getCachedUser());
   const [deviceType, setDeviceType] = useState("desktop");
+
+  const [activeTab, setActiveTab] = useState("add-money");
+  const [couponFilter, setCouponFilter] = useState("all");
+  const [ledgerFilter, setLedgerFilter] = useState("all");
+  const [ledgerSearch, setLedgerSearch] = useState("");
 
   const [amountInput, setAmountInput] = useState("500");
   const [paymentMethod, setPaymentMethod] = useState("paytm");
@@ -147,7 +160,7 @@ export default function WalletPage() {
       setWallet(freshWallet);
       setCouponsData(freshCoupons);
       setSuccessMsg(
-        `Redeemed ${redeemed.coupon_code} (₹${Number(redeemed.amount_inr).toFixed(2)}) toward Gadget Insurance!`,
+        `Redeemed ${redeemed.coupon_code} (₹${Number(redeemed.amount_inr).toFixed(2)}) toward Gadget Insurance!`
       );
     } catch (err) {
       setError(err.message || "Unable to redeem coupon.");
@@ -155,6 +168,27 @@ export default function WalletPage() {
       setRedeemingId("");
     }
   }
+
+  const coupons = couponsData?.coupons || [];
+  const ledger = wallet?.recent_ledger || [];
+
+  const filteredCoupons = useMemo(() => {
+    if (couponFilter === "all") return coupons;
+    return coupons.filter((c) => c.status === couponFilter);
+  }, [coupons, couponFilter]);
+
+  const filteredLedger = useMemo(() => {
+    const q = ledgerSearch.trim().toLowerCase();
+    return ledger.filter((entry) => {
+      if (ledgerFilter === "credit" && entry.entry_type === "redeem") return false;
+      if (ledgerFilter === "redeem" && entry.entry_type !== "redeem") return false;
+      if (!q) return true;
+      return (
+        (entry.description || "").toLowerCase().includes(q) ||
+        (entry.reference_id || "").toLowerCase().includes(q)
+      );
+    });
+  }, [ledger, ledgerFilter, ledgerSearch]);
 
   if (loading || !user) {
     return (
@@ -165,99 +199,100 @@ export default function WalletPage() {
   }
 
   const numericAmount = Number.parseFloat(amountInput) || 0;
-  const ledger = wallet?.recent_ledger || [];
-  const coupons = couponsData?.coupons || [];
-  const rules = couponsData?.rules || [];
   const progressInr = Number(couponsData?.milestone_progress_inr ?? wallet?.milestone_progress_inr ?? 0);
   const remainingInr = Number(
-    couponsData?.next_coupon_remaining_inr ?? wallet?.next_coupon_remaining_inr ?? 100,
+    couponsData?.next_coupon_remaining_inr ?? wallet?.next_coupon_remaining_inr ?? 100
   );
   const progressPct = Math.min(100, Math.max(0, (progressInr / 100) * 100));
 
   return (
     <AppShell user={user} onLoggedOut={() => setUser(null)}>
-      <div className="page-header">
+      {/* Header: Title on left, Scan & Pay aligned to the right (no Dashboard button) */}
+      <div className="wallet-page-header">
         <div>
           <h1>InsureSave Wallet &amp; ₹20 Coupons</h1>
           <p>
             Every ₹100 of verified Paytm Scan &amp; Pay unlocks a ₹20 Gadget Insurance Coupon.
           </p>
         </div>
-        <div className="hero-actions">
-          <Link href="/scan-pay" className="btn btn-primary">
-            Scan &amp; Pay
-          </Link>
-          <Link href="/dashboard" className="btn btn-secondary">
-            &larr; Dashboard
-          </Link>
-        </div>
+        <Link href="/scan-pay" className="btn btn-primary">
+          Scan &amp; Pay
+        </Link>
       </div>
 
-      <div className="grid-3" style={{ marginBottom: "22px" }}>
-        <div className="card">
-          <div className="stat-label">Available Wallet Balance</div>
-          <div className="stat-value">
-            ₹{wallet ? Number(wallet.available_balance_inr).toFixed(2) : "0.00"}
+      {/* Paytm-styled Interactive Wallet Hero + Stats */}
+      <section className="wallet-hero-grid" aria-label="Wallet summary">
+        <div className="card wallet-balance-hero">
+          <div className="wallet-balance-top">
+            <div>
+              <span className="wallet-hero-label">Available Wallet Balance</span>
+              <div className="wallet-hero-amount">
+                ₹{wallet ? Number(wallet.available_balance_inr).toFixed(2) : "0.00"}
+              </div>
+              <span className="wallet-hero-sub">Ready for instant policy claims &amp; savings</span>
+            </div>
+            <div className="wallet-hero-actions">
+              <button
+                type="button"
+                className="btn wallet-hero-btn-light btn-sm"
+                onClick={() => setActiveTab("add-money")}
+              >
+                + Add Money
+              </button>
+              <Link href="/policy" className="btn wallet-hero-btn-outline btn-sm">
+                Claim Policy
+              </Link>
+            </div>
           </div>
-          <div className="stat-sub">Available for insurance &amp; savings</div>
-        </div>
-        <div className="card">
-          <div className="stat-label">Active ₹20 Coupons</div>
-          <div className="stat-value">{couponsData?.active_coupons_count ?? 0}</div>
-          <div className="stat-sub">
-            Total coupon rewards: ₹{wallet ? Number(wallet.total_earned_inr).toFixed(2) : "0.00"}
-          </div>
-        </div>
-        <div className="card">
-          <div className="stat-label">Total Redeemed</div>
-          <div className="stat-value">
-            ₹{wallet ? Number(wallet.total_redeemed_inr).toFixed(2) : "0.00"}
-          </div>
-          <div className="stat-sub">Applied towards gadget policies</div>
-        </div>
-      </div>
 
-      {/* ₹100 Paytm Milestone Progress */}
-      <div className="card" style={{ marginBottom: "22px" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "12px",
-            flexWrap: "wrap",
-            marginBottom: "8px",
-          }}
-        >
-          <h2 style={{ fontSize: "17px" }}>₹100 Paytm Payment Milestone</h2>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--primary)" }}>
-            ₹{progressInr.toFixed(2)} / ₹100.00
-          </span>
+          {/* ₹100 Milestone Progress inside Hero */}
+          <div className="wallet-milestone-box">
+            <div className="wallet-milestone-head">
+              <span>₹100 Paytm Scan &amp; Pay Milestone</span>
+              <strong>₹{progressInr.toFixed(2)} / ₹100.00</strong>
+            </div>
+            <div
+              className="wallet-milestone-track"
+              role="progressbar"
+              aria-valuenow={Math.round(progressPct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="₹100 Paytm milestone progress"
+            >
+              <div className="wallet-milestone-fill" style={{ width: `${progressPct}%` }} />
+            </div>
+            <span className="wallet-milestone-note">
+              Pay ₹{remainingInr.toFixed(2)} more via Scan &amp; Pay to unlock your next ₹20 coupon.
+            </span>
+          </div>
         </div>
-        <div
-          style={{
-            width: "100%",
-            height: "12px",
-            borderRadius: "999px",
-            background: "var(--border)",
-            overflow: "hidden",
-            marginBottom: "8px",
-          }}
-        >
-          <div
-            style={{
-              width: `${progressPct}%`,
-              height: "100%",
-              background: "linear-gradient(90deg, #0f766e, #14b8a6)",
-              transition: "width 0.25s ease",
-            }}
-          />
+
+        <div className="wallet-side-stats">
+          <button
+            type="button"
+            className="card wallet-stat-card"
+            onClick={() => setActiveTab("coupons")}
+          >
+            <div className="stat-label">Active ₹20 Coupons</div>
+            <div className="stat-value">{couponsData?.active_coupons_count ?? 0}</div>
+            <div className="stat-sub">
+              Rewards earned: ₹{wallet ? Number(wallet.total_earned_inr).toFixed(2) : "0.00"}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="card wallet-stat-card"
+            onClick={() => setActiveTab("ledger")}
+          >
+            <div className="stat-label">Total Redeemed</div>
+            <div className="stat-value">
+              ₹{wallet ? Number(wallet.total_redeemed_inr).toFixed(2) : "0.00"}
+            </div>
+            <div className="stat-sub">Applied toward gadget policies</div>
+          </button>
         </div>
-        <p style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-          Pay <strong>₹{remainingInr.toFixed(2)}</strong> more via Paytm Scan &amp; Pay to unlock
-          your next <strong>₹20 Gadget Insurance Coupon</strong>.
-        </p>
-      </div>
+      </section>
 
       {error && (
         <div className="alert alert-error" role="alert">
@@ -270,221 +305,265 @@ export default function WalletPage() {
         </div>
       )}
 
-      {/* Coupons + Rules */}
-      <div className="scan-grid" style={{ marginBottom: "22px" }}>
-        <div className="card">
-          <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>My ₹20 Insurance Coupons</h2>
-          {coupons.length === 0 ? (
-            <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-              No coupons yet. Complete ₹100 in Paytm Scan &amp; Pay transactions to unlock your
-              first ₹20 Insurance Coupon!
-            </p>
-          ) : (
-            <div style={{ display: "grid", gap: "10px" }}>
-              {coupons.map((coupon) => (
-                <div
-                  key={coupon.id}
-                  style={{
-                    border: "1px solid var(--border)",
-                    borderRadius: "12px",
-                    padding: "12px 14px",
-                    background: "var(--surface-muted)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "12px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span
-                        style={{
-                          fontFamily: "monospace",
-                          fontWeight: 800,
-                          fontSize: "14px",
-                          color: "var(--primary)",
-                        }}
-                      >
-                        {coupon.coupon_code}
-                      </span>
-                      <span
-                        className={`badge ${
-                          coupon.status === "active"
-                            ? "badge-active"
-                            : coupon.status === "redeemed"
-                              ? "badge-customer"
-                              : "badge-inactive"
-                        }`}
-                      >
-                        {coupon.status}
-                      </span>
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: "14px", marginTop: "2px" }}>
-                      ₹{Number(coupon.amount_inr).toFixed(2)} — {coupon.title}
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-                      Expires {new Date(coupon.expires_at).toLocaleDateString()}
-                      {coupon.payment_order_id ? ` · Order ${coupon.payment_order_id}` : ""}
-                    </div>
-                  </div>
-                  {coupon.status === "active" && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      disabled={redeemingId === coupon.id}
-                      onClick={() => handleRedeemCoupon(coupon)}
-                    >
-                      {redeemingId === coupon.id ? "Redeeming..." : "Redeem ₹20"}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="card">
-          <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>Insurance Coupon Rules</h2>
-          <div style={{ display: "grid", gap: "10px" }}>
-            {rules.map((rule, index) => (
-              <div
-                key={rule.code}
-                style={{
-                  borderLeft: "3px solid var(--primary)",
-                  paddingLeft: "10px",
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: "14px" }}>
-                  {index + 1}. {rule.title}
-                </div>
-                <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>
-                  {rule.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* Accessible Interactive Tab Bar */}
+      <div className="wallet-tabs-bar" role="tablist" aria-label="Wallet sections">
+        {WALLET_TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`wallet-tab-btn ${isActive ? "active" : ""}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <span>{tab.label}</span>
+              {tab.id === "coupons" && (
+                <span className="wallet-tab-count">{coupons.length}</span>
+              )}
+              {tab.id === "ledger" && (
+                <span className="wallet-tab-count">{ledger.length}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Add Money + Ledger */}
-      <div className="scan-grid">
-        <div className="card">
-          <h2 style={{ fontSize: "18px", marginBottom: "8px" }}>Add Money to Wallet</h2>
-          <p style={{ fontSize: "13px", color: "var(--text-muted)", marginBottom: "12px" }}>
-            Use the keypad or quick chips to top up your InsureSave Wallet.
-          </p>
+      {/* Tab Panel: Add Money */}
+      {activeTab === "add-money" && (
+        <section className="card wallet-panel" role="tabpanel" aria-label="Add Money">
+          <div className="wallet-add-grid">
+            <div>
+              <h2 style={{ fontSize: "20px", marginBottom: "6px" }}>Add Money to Wallet</h2>
+              <p style={{ fontSize: "14px", color: "var(--text-muted)", marginBottom: "14px" }}>
+                Use quick amount chips or the keypad to top up your InsureSave Wallet.
+              </p>
 
-          <form onSubmit={handleAddMoney}>
-            <div className="amount-display">
-              <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>
-                Top-up Amount (INR)
-              </div>
-              <div className="amount-display-value">₹{amountInput}</div>
+              <form onSubmit={handleAddMoney}>
+                <div className="amount-display">
+                  <div style={{ fontSize: "12px", color: "var(--text-muted)", marginBottom: "4px" }}>
+                    Top-up Amount (INR)
+                  </div>
+                  <div className="amount-display-value">₹{amountInput}</div>
+                </div>
+
+                <div className="quick-chips">
+                  {QUICK_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => handleQuickAdd(amt)}
+                    >
+                      +₹{amt}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="chip-btn"
+                    onClick={() => setAmountInput("0")}
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="wallet-method">Funding Method</label>
+                  <select
+                    id="wallet-method"
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                  >
+                    <option value="paytm">Paytm UPI (App / Web)</option>
+                    <option value="upi">UPI</option>
+                    <option value="test_mode">Instant Top-up</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="wallet-note">Note (optional)</label>
+                  <input
+                    id="wallet-note"
+                    type="text"
+                    placeholder="e.g. Gadget protection savings"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="paytm-btn"
+                  disabled={submitting || numericAmount <= 0}
+                >
+                  {submitting ? "Adding Money..." : `Add ₹${numericAmount.toFixed(2)} to Wallet`}
+                </button>
+              </form>
+
+              {lastTopup && (
+                <div className="wallet-topup-ref">
+                  <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>
+                    Reference: {lastTopup.reference_id}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    <a href={lastTopup.paytm_deeplink} className="btn btn-secondary btn-sm">
+                      Open Paytm App
+                    </a>
+                    <a
+                      href={lastTopup.desktop_redirect_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-sm"
+                    >
+                      Open Paytm Web
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="quick-chips">
-              {QUICK_AMOUNTS.map((amt) => (
+            <div>
+              <h3 style={{ fontSize: "15px", marginBottom: "10px", color: "var(--text-muted)" }}>
+                Amount Keypad
+              </h3>
+              <div className="keypad-grid" role="group" aria-label="Wallet amount keypad">
+                {KEYPAD_KEYS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="keypad-btn"
+                    onClick={() => handleKeypadPress(key)}
+                  >
+                    {key}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Tab Panel: My ₹20 Coupons */}
+      {activeTab === "coupons" && (
+        <section className="card wallet-panel" role="tabpanel" aria-label="My ₹20 Coupons">
+          <div className="wallet-panel-head">
+            <div>
+              <h2 style={{ fontSize: "20px" }}>My ₹20 Insurance Coupons</h2>
+              <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+                Redeem active coupons directly into your wallet balance.
+              </p>
+            </div>
+            <div className="wallet-filter-pills" role="group" aria-label="Filter coupons">
+              {["all", "active", "redeemed"].map((status) => (
                 <button
-                  key={amt}
+                  key={status}
                   type="button"
-                  className="chip-btn"
-                  onClick={() => handleQuickAdd(amt)}
+                  className={`chip-btn ${couponFilter === status ? "active" : ""}`}
+                  onClick={() => setCouponFilter(status)}
                 >
-                  +₹{amt}
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
                 </button>
               ))}
-              <button
-                type="button"
-                className="chip-btn"
-                onClick={() => setAmountInput("0")}
-              >
-                Clear
-              </button>
             </div>
+          </div>
 
-            <div className="keypad-grid" role="group" aria-label="Wallet amount keypad">
-              {KEYPAD_KEYS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="keypad-btn"
-                  onClick={() => handleKeypadPress(key)}
-                >
-                  {key}
-                </button>
+          {filteredCoupons.length === 0 ? (
+            <div className="profile-insurance-empty">
+              <p>
+                No {couponFilter === "all" ? "" : couponFilter} coupons found. Complete ₹100 in
+                Paytm Scan &amp; Pay transactions to unlock ₹20 Insurance Coupons!
+              </p>
+              <Link href="/scan-pay" className="btn btn-primary btn-sm">
+                Go to Scan &amp; Pay
+              </Link>
+            </div>
+          ) : (
+            <div className="wallet-coupon-grid">
+              {filteredCoupons.map((coupon) => (
+                <article key={coupon.id} className="wallet-coupon-card">
+                  <div className="wallet-coupon-top">
+                    <span className="wallet-coupon-code">{coupon.coupon_code}</span>
+                    <span
+                      className={`badge ${
+                        coupon.status === "active"
+                          ? "badge-active"
+                          : coupon.status === "redeemed"
+                            ? "badge-customer"
+                            : "badge-inactive"
+                      }`}
+                    >
+                      {coupon.status}
+                    </span>
+                  </div>
+                  <h3>
+                    ₹{Number(coupon.amount_inr).toFixed(2)} — {coupon.title}
+                  </h3>
+                  <p className="wallet-coupon-meta">
+                    Expires {new Date(coupon.expires_at).toLocaleDateString("en-IN")}
+                    {coupon.payment_order_id ? ` · Order ${coupon.payment_order_id}` : ""}
+                  </p>
+                  {coupon.status === "active" && (
+                    <div className="wallet-coupon-actions">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={redeemingId === coupon.id}
+                        onClick={() => handleRedeemCoupon(coupon)}
+                      >
+                        {redeemingId === coupon.id ? "Redeeming..." : "Redeem ₹20"}
+                      </button>
+                    </div>
+                  )}
+                </article>
               ))}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="wallet-method">Funding Method</label>
-              <select
-                id="wallet-method"
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-              >
-                <option value="paytm">Paytm (App on Phone / Web on Laptop)</option>
-                <option value="upi">UPI</option>
-                <option value="test_mode">Instant Prototype Top-up</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="wallet-note">Note (optional)</label>
-              <input
-                id="wallet-note"
-                type="text"
-                placeholder="e.g. Gadget protection savings"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="paytm-btn"
-              disabled={submitting || numericAmount <= 0}
-            >
-              {submitting ? "Adding Money..." : `Add ₹${numericAmount.toFixed(2)} to Wallet`}
-            </button>
-          </form>
-
-          {lastTopup && (
-            <div
-              style={{
-                marginTop: "14px",
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid var(--border)",
-                background: "var(--surface-muted)",
-              }}
-            >
-              <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>
-                Reference: {lastTopup.reference_id}
-              </div>
-              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <a href={lastTopup.paytm_deeplink} className="btn btn-secondary btn-sm">
-                  Open Paytm App (Phone)
-                </a>
-                <a
-                  href={lastTopup.desktop_redirect_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm"
-                >
-                  Open Paytm Web (Laptop)
-                </a>
-              </div>
             </div>
           )}
-        </div>
+        </section>
+      )}
 
-        <div className="card">
-          <h2 style={{ fontSize: "18px", marginBottom: "10px" }}>Wallet Ledger</h2>
-          {ledger.length === 0 ? (
+      {/* Tab Panel: Wallet Ledger */}
+      {activeTab === "ledger" && (
+        <section className="card wallet-panel" role="tabpanel" aria-label="Wallet Ledger">
+          <div className="wallet-panel-head">
+            <div>
+              <h2 style={{ fontSize: "20px" }}>Wallet Ledger</h2>
+              <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+                Track all wallet credits, cashback unlocks, and policy redemptions.
+              </p>
+            </div>
+            <div className="wallet-ledger-controls">
+              <input
+                type="search"
+                className="input"
+                style={{ maxWidth: "240px" }}
+                placeholder="Search description or ref..."
+                value={ledgerSearch}
+                onChange={(e) => setLedgerSearch(e.target.value)}
+                aria-label="Search wallet ledger"
+              />
+              <div className="wallet-filter-pills" role="group" aria-label="Filter ledger entries">
+                {[
+                  { id: "all", label: "All" },
+                  { id: "credit", label: "Credits" },
+                  { id: "redeem", label: "Redeems" },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`chip-btn ${ledgerFilter === f.id ? "active" : ""}`}
+                    onClick={() => setLedgerFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {filteredLedger.length === 0 ? (
             <p style={{ color: "var(--text-muted)", fontSize: "14px" }}>
-              No wallet entries yet. Add money or complete ₹100 in Paytm Scan &amp; Pay to see
-              entries here.
+              No matching wallet entries found.
             </p>
           ) : (
             <div className="table-wrap">
@@ -497,7 +576,7 @@ export default function WalletPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {ledger.map((entry) => (
+                  {filteredLedger.map((entry) => (
                     <tr key={entry.id}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{entry.description}</div>
@@ -522,8 +601,8 @@ export default function WalletPage() {
               </table>
             </div>
           )}
-        </div>
-      </div>
+        </section>
+      )}
     </AppShell>
   );
 }

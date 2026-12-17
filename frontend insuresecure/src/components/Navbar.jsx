@@ -1,29 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { logoutUser } from "@/lib/api";
+import { usePathname } from "next/navigation";
 
-export default function Navbar({ user, onLoggedOut }) {
+export default function Navbar({ user }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  async function handleLogout() {
-    setLoggingOut(true);
-    try {
-      await logoutUser();
-    } catch {
-      // Clear local session state even if server call fails
-    } finally {
-      setLoggingOut(false);
-      if (onLoggedOut) {
-        onLoggedOut();
-      }
-      router.push("/login");
-    }
-  }
 
   return (
     <header className="navbar">
@@ -41,44 +22,63 @@ export default function Navbar({ user, onLoggedOut }) {
             <>
               <Link
                 href="/dashboard"
+                prefetch
                 className={`nav-link ${pathname === "/dashboard" ? "active" : ""}`}
               >
                 Dashboard
               </Link>
               <Link
                 href="/scan-pay"
+                prefetch
                 className={`nav-link ${pathname === "/scan-pay" ? "active" : ""}`}
               >
                 Scan &amp; Pay
               </Link>
               <Link
                 href="/wallet"
+                prefetch
                 className={`nav-link ${pathname === "/wallet" ? "active" : ""}`}
               >
                 Wallet
               </Link>
               <Link
-                href="/profile"
-                className={`nav-link ${pathname === "/profile" ? "active" : ""}`}
+                href="/policy"
+                prefetch
+                className={`nav-link ${pathname === "/policy" ? "active" : ""}`}
               >
-                Profile
+                Policy
               </Link>
               {user.role === "admin" && (
                 <Link
                   href="/admin"
+                  prefetch
                   className={`nav-link ${pathname === "/admin" ? "active" : ""}`}
                 >
                   Admin
                 </Link>
               )}
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleLogout}
-                disabled={loggingOut}
+              <Link
+                href="/profile"
+                prefetch
+                className={`nav-profile-icon-btn ${pathname === "/profile" ? "active" : ""}`}
+                aria-label="Profile"
+                title="Profile"
               >
-                {loggingOut ? "Signing out..." : "Sign out"}
-              </button>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </Link>
             </>
           ) : (
             <>

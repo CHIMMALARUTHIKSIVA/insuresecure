@@ -5,6 +5,8 @@ from app.models.payment import (
     LedgerEntryType,
     PaymentStatus,
     PaymentTransaction,
+    PurchasedPolicy,
+    RegisteredDevice,
     WalletAccount,
     WalletLedger,
 )
@@ -18,6 +20,8 @@ __all__ = [
     "LedgerEntryType",
     "PaymentStatus",
     "PaymentTransaction",
+    "PurchasedPolicy",
+    "RegisteredDevice",
     "RevokedToken",
     "User",
     "UserRole",
