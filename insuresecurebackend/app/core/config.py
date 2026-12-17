@@ -1,8 +1,10 @@
 from functools import lru_cache
+import json
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE = BASE_DIR / ".env"
@@ -20,7 +22,10 @@ class Settings(BaseSettings):
     APP_NAME: str
     APP_ENV: str
     DEBUG: bool
-    CORS_ORIGINS: list[str]
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
 
     SECRET_KEY: str
     JWT_ALGORITHM: str
@@ -41,6 +46,20 @@ class Settings(BaseSettings):
     # Optional Gemini AI settings (falls back to deterministic engine if unset)
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-2.5-flash"
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
+        """Accept JSON array, comma-separated URLs, or single URL from env vars."""
+        if isinstance(value, list):
+            return [str(v).strip().rstrip("/") for v in value if str(v).strip()]
+        raw = str(value).strip()
+        if not raw:
+            return ["http://localhost:3000", "http://127.0.0.1:3000"]
+        if raw.startswith("["):
+            parsed = json.loads(raw)
+            return [str(v).strip().rstrip("/") for v in parsed if str(v).strip()]
+        return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
 
     @field_validator("DATABASE_URL")
     @classmethod
