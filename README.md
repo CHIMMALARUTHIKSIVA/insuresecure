@@ -3,7 +3,7 @@
 InsureSave is an embedded gadget-insurance cashback wallet and protection platform built for the Paytm Hackathon. Customers scan everyday UPI/Paytm QR codes, earn **₹20 Gadget Insurance Coupons** on every **₹100** milestone, track rewards in an append-only Insurance Savings Wallet, and get **Gemini AI** gadget insurance recommendations after registering their devices.
 
 ---        
-
+    
 ## Key Features
 
 - **Authentication & RBAC**: Customer registration, login, `bcrypt` password hashing, JWT + `HttpOnly` cookie sessions with server-side token revocation (`revoked_tokens`), and role-based access (`customer`, `admin`).
