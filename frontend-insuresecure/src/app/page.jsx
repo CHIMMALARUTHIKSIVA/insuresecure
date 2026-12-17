@@ -6,52 +6,7 @@ import AppShell from "@/components/AppShell";
 import BrandLogo from "@/components/BrandLogo";
 import { getCurrentUser, getStoredToken } from "@/lib/api";
 
-const TIMELINE_STEPS = [
-  {
-    num: "01",
-    title: "Capture & Pay",
-    desc: "Scan any UPI QR with your camera, enter the amount on the keypad, and launch Paytm directly.",
-  },
-  {
-    num: "02",
-    title: "Rollover Milestones",
-    desc: "Every verified payment advances your ₹100 milestone meter and unlocks a ₹20 insurance voucher.",
-  },
-  {
-    num: "03",
-    title: "AI-Matched Coverage",
-    desc: "Answer a short gadget form and apply up to 5 stacked vouchers toward your ideal plan.",
-  },
-];
-
 const SPEND_PRESETS = [200, 500, 1000, 2000];
-
-const FEATURES = [
-  {
-    title: "Camera QR Scan & Keypad",
-    desc: "Scan merchant QRs with your phone or laptop camera, add the amount on the keypad, and pay in seconds.",
-  },
-  {
-    title: "Direct Paytm App & Web",
-    desc: "Opens the Paytm app directly on mobile phones and redirects smoothly to Paytm web on laptops.",
-  },
-  {
-    title: "₹100 Spend → ₹20 Coupon",
-    desc: "Every ₹100 of verified Paytm payments unlocks a ₹20 Gadget Insurance Coupon with automatic rollover.",
-  },
-  {
-    title: "Insurance Savings Wallet",
-    desc: "Add money anytime, track every reward credit in an append-only ledger, and redeem when ready.",
-  },
-  {
-    title: "Gemini AI Plan Advisor",
-    desc: "Answer a quick gadget questionnaire to get personalized plan recommendations and clear exclusions.",
-  },
-  {
-    title: "Installable Mobile PWA",
-    desc: "Install InsureSave on your phone home screen for fast, app-like access with 24/7 AI support.",
-  },
-];
 
 export default function LandingPage() {
   const [user, setUser] = useState(null);
@@ -88,7 +43,15 @@ export default function LandingPage() {
       {/* 1. Hero Section */}
       <section className="landing-flow-hero">
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              marginBottom: "14px",
+              flexWrap: "wrap",
+            }}
+          >
             <BrandLogo size={34} />
             <span className="stitch-pill" style={{ marginBottom: 0 }}>
               InsureSave · Earn now. Protect later.
@@ -188,50 +151,209 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. Clean 3-Step Flow */}
-      <section className="landing-timeline" aria-label="How It Works">
-        {TIMELINE_STEPS.map((step) => (
-          <div key={step.num} className="landing-timeline-step">
-            <span className="landing-node">{step.num}</span>
-            <h2 style={{ fontSize: "18px", marginBottom: "6px", color: "var(--text)" }}>
-              {step.title}
-            </h2>
-            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>{step.desc}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* 3. Clear & Meaningful Features Section */}
-      <section className="stitch-section" aria-label="Key Features">
-        <div className="stitch-section-head">
-          <h2>Everything you need to scan, save, and protect</h2>
-          <p>Simple, mobile-first tools built around everyday UPI payments.</p>
+      {/* 2. Stitch Section 1: How It Works */}
+      <section className="stitch-section-wrap" id="how-it-works" aria-label="How It Works">
+        <div className="stitch-section-title">
+          <span className="stitch-pill">How It Works</span>
+          <h2>Three simple steps to effortless protection</h2>
+          <p>
+            Turn your everyday UPI payments into automatic gadget coverage without changing how you
+            spend.
+          </p>
         </div>
-        <div className="landing-editorial-grid">
-          {FEATURES.map((feat) => (
-            <div key={feat.title} className="landing-editorial-item">
-              <h3 style={{ fontSize: "16px", marginBottom: "4px", color: "var(--accent)" }}>
-                {feat.title}
-              </h3>
-              <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>{feat.desc}</p>
+
+        <div className="stitch-how-grid">
+          <div className="stitch-how-card">
+            <div className="stitch-card-top-row">
+              <div className="stitch-svg-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <rect width="10" height="10" x="7" y="7" rx="1" />
+                </svg>
+              </div>
+              <span className="stitch-step-pill">Step 01</span>
             </div>
-          ))}
-        </div>
-      </section>
+            <h3 style={{ fontSize: "19px", marginBottom: "8px", color: "var(--text)" }}>
+              Scan &amp; Pay
+            </h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Scan any merchant QR code or enter a UPI ID using our fast camera scanner and keypad.
+            </p>
+          </div>
 
-      {/* 4. Clear CTA Section */}
-      <section className="stitch-cta-banner" aria-label="Get Started">
-        <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-          <BrandLogo size={42} />
-          <div>
-            <h2 style={{ fontSize: "22px", marginBottom: "4px" }}>
-              Ready to build your gadget protection reserve?
-            </h2>
-            <p style={{ fontSize: "14px", opacity: 0.92 }}>
-              Join InsureSave for free — earn ₹20 coupons on ₹100 Paytm scans and insure later.
+          <div className="stitch-how-card">
+            <div className="stitch-card-top-row">
+              <div className="stitch-svg-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6" />
+                  <path d="M12 12V3" />
+                  <path d="m8 7 4-4 4 4" />
+                  <rect width="20" height="3" x="2" y="9" rx="1" />
+                </svg>
+              </div>
+              <span className="stitch-step-pill">Step 02</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "19px", color: "var(--text)" }}>Earn ₹20 Coupons</h3>
+              <span className="stitch-saved-pill">+₹20 Saved</span>
+            </div>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Every ₹100+ transaction unlocks a ₹20 insurance coupon deposited straight into your
+              savings wallet.
+            </p>
+          </div>
+
+          <div className="stitch-how-card">
+            <div className="stitch-card-top-row">
+              <div className="stitch-svg-box">
+                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <span className="stitch-step-pill">Step 03</span>
+            </div>
+            <h3 style={{ fontSize: "19px", marginBottom: "8px", color: "var(--text)" }}>
+              AI Gadget Protection
+            </h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Redeem your accumulated balance for tailored smartphone and gadget coverage matched by
+              Gemini AI.
             </p>
           </div>
         </div>
+      </section>
+
+      {/* 3. Stitch Section 2: Core Features */}
+      <section className="stitch-section-wrap" id="features" aria-label="Core Features">
+        <div className="stitch-section-title">
+          <span className="stitch-pill">Core Features</span>
+          <h2>Built for speed, clarity, and peace of mind</h2>
+          <p>
+            Everything you need to pay seamlessly, track your rewards, and protect your devices in
+            one place.
+          </p>
+        </div>
+
+        <div className="stitch-feat-grid">
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--primary)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <rect width="7" height="7" x="3" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="3" rx="1" />
+                <rect width="7" height="7" x="3" y="14" rx="1" />
+                <path d="M14 14h3v3h-3z" />
+                <path d="M17 17h4v4h-4z" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>Camera QR + Keypad</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Instant camera QR scanning paired with a responsive numeric keypad for quick manual
+              entries.
+            </p>
+          </div>
+
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--accent)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>Paytm App &amp; Web Routing</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Seamlessly routes payments to your Paytm app on mobile or web checkout on desktop.
+            </p>
+          </div>
+
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--primary)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M12 2v20" />
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>₹100→₹20 Milestone Rules</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Transparent reward logic that automatically credits ₹20 for every qualifying ₹100+
+              scan.
+            </p>
+          </div>
+
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--accent)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>Insurance Savings Wallet</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Track your accumulated protection balance in real time with an append-only ledger.
+            </p>
+          </div>
+
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--primary)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>Gemini AI Plan Match</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Intelligent coverage recommendations tailored to your exact device model and savings
+              pace.
+            </p>
+          </div>
+
+          <div className="stitch-feat-card">
+            <div className="stitch-svg-box-sm" style={{ color: "var(--accent)" }}>
+              <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                <path d="M12 18h.01" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "17px", color: "var(--text)" }}>Installable PWA</h3>
+            <p style={{ fontSize: "14px", color: "var(--text-muted)" }}>
+              Add InsureSave directly to your home screen for native-like speed without app store
+              downloads.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Stitch Section 3: Bottom CTA Banner */}
+      <section className="stitch-cta-banner" aria-label="Get Started">
+        <div style={{ maxWidth: "600px" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "5px 12px",
+              borderRadius: "999px",
+              background: "rgba(255,255,255,0.16)",
+              border: "1px solid rgba(255,255,255,0.28)",
+              marginBottom: "14px",
+              fontSize: "13px",
+              fontWeight: 700,
+            }}
+          >
+            <BrandLogo size={22} />
+            <span>InsureSave</span>
+          </div>
+          <h2 style={{ fontSize: "clamp(22px, 3vw, 30px)", lineHeight: 1.2, marginBottom: "8px" }}>
+            Start turning everyday scans into gadget protection today.
+          </h2>
+          <p style={{ fontSize: "14px", opacity: 0.92 }}>
+            Join smart spenders building automatic device coverage with every ₹100+ UPI payment.
+          </p>
+        </div>
+
         <div className="hero-actions">
           {user ? (
             <Link
@@ -256,7 +378,7 @@ export default function LandingPage() {
                 style={{
                   background: "rgba(255,255,255,0.16)",
                   color: "#ffffff",
-                  border: "1px solid rgba(255,255,255,0.35)",
+                  border: "1px solid rgba(255,255,255,0.4)",
                 }}
               >
                 Sign In
